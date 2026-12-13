@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>prazeS2D · 转头实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef1f4;color:#192740;font:15px system-ui,sans-serif}
+main{margin:3vh auto;width:min(94%,980px)}header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-size:clamp(20px,4vw,30px);margin:0}small{letter-spacing:.1em;color:#47616b}
+section{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+figure{margin:0;background:white;overflow:hidden;border-radius:14px}figcaption{padding:12px 16px;font-weight:600}
+canvas{display:block;width:100%;max-height:56vh;object-fit:contain}
+nav{background:white;padding:14px;border-radius:14px}button{font:inherit;font-weight:600;cursor:pointer;border:none;padding:11px 15px;border-radius:8px;background:#e5edf0;color:inherit}
+#play{background:#006e62;color:white}output{font:bold 21px monospace;min-width:64px}input[type=range]{flex:1;min-width:100px;height:36px;accent-color:#007668}
+footer{margin:12px 0}p{line-height:1.65;color:#485a72}label{padding:10px}a{color:#006e62}
+@media(max-width:600px){section{gap:5px}figcaption{font-size:13px;padding:9px}nav{gap:5px;padding:8px}button{padding:11px}footer{gap:5px}p{font-size:13px}}
+</style>
+<main><header><h1>prazeS2D / 转头实验</h1><small>CORE 02　·　YAW</small></header>
+<section><figure><figcaption>02 · 局部匹配</figcaption><canvas id="aligned" width="724" height="724"></canvas></figure>
+<figure><figcaption>01 · 控制网格</figcaption><canvas id="baseline" width="724" height="724"></canvas></figure></section>
+<nav><button id="play">往返播放</button><input type="range" min="0" max="60" step="0.5" value="15" aria-label="名义转角" id="angle"><output id="value"></output></nav>
+<footer><button data-yaw="0">0°</button><button data-yaw="15">15°</button><button data-yaw="30">30°</button><button data-yaw="40">40°</button><button data-yaw="45">45°</button><button data-yaw="60">60°</button><label><input id="grid" type="checkbox"> 旧版网格</label><button id="save">保存 PNG</button></footer>
+<meter id="eye" aria-label="远眼可见权重" min="0" max="1"></meter> <span id="detail"></span><p id="status">正在加载三视图…</p></main>
+<script type="module" src="./src/demo.mjs"></script></html>
