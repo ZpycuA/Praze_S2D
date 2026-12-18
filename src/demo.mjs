@@ -1,4 +1,6 @@
-import {renderParts,visibility} from './parts.mjs';
+import {contourRow} from './contour.mjs';
+import {portraitParts,auditPart} from './coverage.mjs';
+import {renderParts} from './parts.mjs';
 import {compileRig} from './core.mjs';
 import {sheet} from './sheet.mjs';
 const rig=compileRig(sheet);
@@ -24,22 +26,26 @@ const slider=$('angle');
 function draw(){
   const yaw=+slider.value;
   $('value').textContent=yaw+'°';
-  renderParts(frames,data.data,rig.pose(yaw));
-  const eye=visibility(yaw).farEye;
+  const pose=rig.pose(yaw);
+  renderParts(frames,data.data,pose,'contour',fade.data);
+  const missing=portraitParts.filter(part=>auditPart(part,yaw,[0,30,60]).state==='missing');
+  $('coverage').textContent=missing.length ? '建议补画 · '+missing.map(p=>p.name).join('、') : '按当前人工标注，无缺图提示';
+  const eye=contourRow(yaw,382)?.fraction ?? (yaw<=30?1:0);
   $('eye').value=eye;
   $('detail').textContent=eye===1?'远眼可见':eye===0?'使用侧脸轮廓':'远眼正在被遮挡';
-  rig.render(frames,fade.data,yaw);
+
   ctx.putImageData(data,0,0);
   ref.putImageData(fade,0,0);
   if(!$('grid').checked) return;
-  const rows=sheet.rows.map(y=>Math.min(y,h-1));
-  const lines=rows.map(y=>rig.line(yaw,y));
-  ref.strokeStyle='#00ceb7aa'; ref.lineWidth=1.7; ref.beginPath();
-  rows.forEach(y=>{ref.moveTo(0,y);ref.lineTo(w,y)});
-  lines[0].forEach((_,j)=>lines.forEach((xs,i)=>{
-    if(i) ref.lineTo(xs[j],rows[i]); else ref.moveTo(xs[j],rows[i]);
-  }));
-  ref.stroke();
+  ctx.strokeStyle='#008d80';ctx.lineWidth=2;
+  for(const edge of [0,1]){
+    ctx.beginPath();
+    for(let y=350;y<=600;y++){
+      const row=contourRow(yaw,y);
+      if(row) ctx.lineTo(row.x+edge*row.extent,y);
+    }
+    ctx.stroke();
+  }
 }
 let job=0;
 function stop(){cancelAnimationFrame(job); job=0; $('play').textContent='往返播放'}
@@ -65,5 +71,5 @@ $('save').onclick=()=>{
   link.href=ctx.canvas.toDataURL();link.download='yaw-'+slider.value+'.png';link.click();
   draw();
 };
-$('status').textContent='0°、30°、60° 是 AI 原图的名义角度。拖到 15° 看发夹，40° 看遮挡切换，45° 看鼻唇。远眼条显示手动设定的可见权重。保存左侧图像。';
+$('status').textContent='三张 AI 原图的角度为名义值。绿色线之间是允许远侧脸颊露出的区域，合拢处由侧脸接管。进度条表示眼部的估计可见比例。PNG 保存左图，不含辅助线。';
 draw();

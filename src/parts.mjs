@@ -1,3 +1,4 @@
+import {contourRow} from './contour.mjs';
 import {encodedFlow} from '../assets/flow.mjs';
 
 const size=724, pitch=size/4;
@@ -34,13 +35,17 @@ function samplePixel(frame,x,y,out){
     out[c]=(frame[k]*(1-a)+frame[k+4]*a)*(1-b)+(frame[q]*(1-a)+frame[q+4]*a)*b;
   }
 }
-export function renderParts(frames,out,pose,mode='parts'){
+export function renderParts(frames,out,pose,mode='parts',baseline=null,rows=[0,size]){
   const {left,right,t,yaw}=pose;
-  if(left===right){out.set(frames[left]);return}
+  if(!['parts','contour','dense'].includes(mode))throw RangeError('Unknown rendering mode');
+  if([out,baseline].some(p=>p && (frames.includes(p)||p.length!==size*size*4)) || baseline===out)
+    throw RangeError('Expected separate output buffers');
+  if(left===right){out.set(frames[left]);baseline?.set(frames[left]);return}
   const field=fields[left];
-  const d=[0,0],a=[0,0,0],b=[0,0,0];
+  const d=[0,0],a=[0,0,0],b=[0,0,0],far=[0,0,0];
   const profile=visibility(yaw).profile;
-  for(let y=0;y<size;y++){
+  for(let y=rows[0];y<rows[1];y++){
+    const row=mode==='contour'?contourRow(yaw,y):null;
     const vertical=ramp((y-265)/75)*ramp((675-y)/65);
     for(let x=0;x<size;x++){
       sampleMap(field,x,y,d);
@@ -62,6 +67,29 @@ export function renderParts(frames,out,pose,mode='parts'){
       const alpha=w+mask*(profile-w);
       const p=4*(y*size+x);
       for(let c=0;c<3;c++)out[p+c]=a[c]+alpha*(b[c]-a[c]);
+      if(baseline){
+        baseline[p]=out[p];baseline[p+1]=out[p+1];baseline[p+2]=out[p+2];baseline[p+3]=255;
+      }
+      if(row && x>row.x-45){
+        const delta=x-row.x;
+        const influence=row.strength*ramp((delta+45)/33);
+        // Three surfaces, back to front. The visible band's right edge
+        // moves with the cheek, while its left edge is clipped by the nose.
+        const gap=delta-row.extent;
+        const behind=ramp((delta+1)/2);
+        const layer=behind*(1-ramp((gap+1)/2))*ramp(row.extent/3);
+        const front=1-ramp(row.extent/12);
+        samplePixel(frames[left],row.a+delta,y,a);
+        samplePixel(frames[left],row.edge+gap/row.scale,y,far);
+        const exteriorShift=row.extent*ramp((delta+1)/2);
+        samplePixel(frames[right],row.b+delta-exteriorShift,y,b);
+        const weight=front+(1-front)*behind;
+        for(let c=0;c<3;c++){
+          const surface=a[c]+(b[c]-a[c])*weight;
+          const target=surface+layer*(far[c]-surface);
+          out[p+c]+=influence*(target-out[p+c]);
+        }
+      }
       out[p+3]=255;
     }
   }

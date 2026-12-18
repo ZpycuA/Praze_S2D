@@ -13,10 +13,10 @@ nav{background:white;padding:14px;border-radius:14px}button{font:inherit;font-we
 footer{margin:12px 0}p{line-height:1.65;color:#485a72}label{padding:10px}a{color:#006e62}
 @media(max-width:600px){section{gap:5px}figcaption{font-size:13px;padding:9px}nav{gap:5px;padding:8px}button{padding:11px}footer{gap:5px}p{font-size:13px}}
 </style>
-<main><header><h1>prazeS2D / 转头实验</h1><small>CORE 02　·　YAW</small></header>
-<section><figure><figcaption>02 · 局部匹配</figcaption><canvas id="aligned" width="724" height="724"></canvas></figure>
-<figure><figcaption>01 · 控制网格</figcaption><canvas id="baseline" width="724" height="724"></canvas></figure></section>
-<nav><button id="play">往返播放</button><input type="range" min="0" max="60" step="0.5" value="15" aria-label="名义转角" id="angle"><output id="value"></output></nav>
-<footer><button data-yaw="0">0°</button><button data-yaw="15">15°</button><button data-yaw="30">30°</button><button data-yaw="40">40°</button><button data-yaw="45">45°</button><button data-yaw="60">60°</button><label><input id="grid" type="checkbox"> 旧版网格</label><button id="save">保存 PNG</button></footer>
-<meter id="eye" aria-label="远眼可见权重" min="0" max="1"></meter> <span id="detail"></span><p id="status">正在加载三视图…</p></main>
+<main><header><h1>prazeS2D / 转头实验</h1><small>CORE 03　·　YAW</small></header>
+<section><figure><figcaption>03 · 轮廓遮挡</figcaption><canvas id="aligned" width="724" height="724"></canvas></figure>
+<figure><figcaption>02 · 局部匹配</figcaption><canvas id="baseline" width="724" height="724"></canvas></figure></section>
+<nav><button id="play">往返播放</button><input type="range" min="0" max="60" step="0.5" value="40" aria-label="名义转角" id="angle"><output id="value"></output></nav>
+<footer><button data-yaw="0">0°</button><button data-yaw="15">15°</button><button data-yaw="30">30°</button><button data-yaw="37">37°</button><button data-yaw="40">40°</button><button data-yaw="43">43°</button><button data-yaw="45">45°</button><button data-yaw="60">60°</button><label><input id="grid" type="checkbox"> 显示遮挡边界</label><button id="save">保存 PNG</button></footer>
+<meter id="eye" aria-label="远眼可见权重" min="0" max="1"></meter> <span id="detail"></span>　<strong id="coverage"></strong><p id="status">正在加载三视图…</p></main>
 <script type="module" src="./src/demo.mjs"></script></html>
