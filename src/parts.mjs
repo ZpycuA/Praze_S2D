@@ -37,13 +37,14 @@ function samplePixel(frame,x,y,out){
 }
 export function renderParts(frames,out,pose,mode='parts',baseline=null,rows=[0,size]){
   const {left,right,t,yaw}=pose;
-  if(!['parts','contour','dense'].includes(mode))throw RangeError('Unknown rendering mode');
+  if(!['parts','contour','dense','layered'].includes(mode))throw RangeError('Unknown rendering mode');
   if([out,baseline].some(p=>p && (frames.includes(p)||p.length!==size*size*4)) || baseline===out)
     throw RangeError('Expected separate output buffers');
   if(left===right){out.set(frames[left]);baseline?.set(frames[left]);return}
   const field=fields[left];
   const d=[0,0],a=[0,0,0],b=[0,0,0],far=[0,0,0];
-  const profile=visibility(yaw).profile;
+  const layered=mode==='layered';
+  const profile=layered?ramp((yaw-46)/4):visibility(yaw).profile;
   for(let y=rows[0];y<rows[1];y++){
     const row=mode==='contour'?contourRow(yaw,y):null;
     const vertical=ramp((y-265)/75)*ramp((675-y)/65);
@@ -63,7 +64,7 @@ export function renderParts(frames,out,pose,mode='parts',baseline=null,rows=[0,s
       samplePixel(frames[left],x-t*d[0],y-t*d[1],a);
       samplePixel(frames[right],bx,by,b);
       const split=left===0?.37:.63;
-      const w=mode==='dense'?t:ramp((t-split+.18)/.36);
+      const w=layered?profile:mode==='dense'?t:ramp((t-split+.18)/.36);
       const alpha=w+mask*(profile-w);
       const p=4*(y*size+x);
       for(let c=0;c<3;c++)out[p+c]=a[c]+alpha*(b[c]-a[c]);
@@ -94,3 +95,76 @@ export function renderParts(frames,out,pose,mode='parts',baseline=null,rows=[0,s
     }
   }
 }
+
+// The three-quarter cheek is visible longer than the projected nose.
+// Keep the native eye line, sample iris independently against a sclera
+// underlay, then clip all three at the same moving bridge.
+function eyeLayers(frame,u,y,offset,rgb){
+  if(y<354||y>410||u<525||u>582)return;
+  const iris=552-(y-381)*.12;
+  const dx=u-iris,dy=(y-380)/29;
+  const rim=Math.sqrt(Math.max(0,1-dy*dy))*17;
+  const lid=371-.39*(u-543)+.015*(u-550)**2;
+  const window=ramp((y-lid)/4)*ramp((409-y)/4);
+  const ink=ramp((rim+2-Math.abs(dx-offset))/2);
+  const clear=ramp((rim+2-Math.abs(dx))/2);
+  if(!window||(!ink&&!clear))return;
+  const pupil=[0,0,0],white=[0,0,0];
+  samplePixel(frame,u-offset,y,pupil);
+  samplePixel(frame,iris+(dx<0?-19:19),y,white);
+  for(let c=0;c<3;c++){
+    const base=rgb[c]+clear*(white[c]-rgb[c]);
+    rgb[c]+=window*(base+ink*(pupil[c]-base)-rgb[c]);
+  }
+}
+export function renderFace(frames,out,pose){
+  if(pose.left!==1 || pose.right!==2)return renderParts(frames,out,pose,'contour');
+  const {yaw,t}=pose;
+  renderParts(frames,out,pose,'layered');
+  if(yaw>=50)return;
+  const a=[0,0,0],b=[0,0,0];
+  const profile=ramp((yaw-46)/4);
+  const closing=ramp((yaw-40)/10);
+  for(let y=225;y<670;y++){
+    const row=contourRow(yaw,Math.min(644,Math.max(299,y)));
+    const chin=ramp((y-470)/153);
+    const root=505-45*chin;
+    const shift=(88-20*chin)*t;
+    const squeeze=1-.42*ramp((yaw-30)/16);
+    const bridge=root+shift;
+    const edge=580-95*chin;
+    const width=(edge-root)*squeeze;
+    const mask=ramp((y-225)/99)*ramp((670-y)/48);
+    const ridge=blendRow(root,row.a,closing);
+    const noseX=blendRow(bridge,row.x,closing);
+    const span=blendRow(width,0,closing);
+    const outer=noseX+span;
+    const farEdge=blendRow(edge,row.edge,closing);
+    const exterior=ramp((yaw-41)/3.5);
+    const side=[0,0,0];
+    for(let x=400;x<724;x++){
+      const w=mask*ramp((x-410-120*t)/75);
+      if(!w)continue;
+      const dx=x-noseX, gap=x-outer;
+      const u=farEdge+gap/(gap<0?squeeze:1+.3*t);
+      samplePixel(frames[1],u,y,a);
+      eyeLayers(frames[1],u,y,2*(1-squeeze),a);
+      samplePixel(frames[1],ridge+dx,y,b);
+      const clip=ramp((dx+1)/2);
+      const outside=exterior*ramp((gap+2)/3);
+      const p=4*(y*size+x);
+
+      samplePixel(frames[2],row.b+gap,y,side);
+      for(let c=0;c<3;c++){
+        const skin=blendRow(b[c],a[c],clip);
+        const value=blendRow(skin,side[c],outside);
+        // Keep the profile edge registered throughout the texture swap.
+        const target=blendRow(value,side[c],profile);
+        const keep=ramp((x-bridge+28)/30)*(1-ramp((yaw-48)/2));
+        const amount=keep+(1-keep)*(1-profile);
+        out[p+c]+=w*(blendRow(value,target,keep)-out[p+c])*amount;
+      }
+    }
+  }
+}
+function blendRow(a,b,t){return a+(b-a)*t}

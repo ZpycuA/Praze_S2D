@@ -1,6 +1,14 @@
-# prazeS2D · Core 04
+# prazeS2D · Core 05
 
-## 先看这一轮
+[一页可视报告](docs/core-05.html) · [技术记录与复验](docs/core-05.md)
+
+运行 `python3 tools/pack05.py` 后双击 **prazeS2D-05.html**。也可以执行 `python3 -m http.server 8765 --bind 127.0.0.1`，打开 [实验页](http://127.0.0.1:8765/lab.html)。
+
+默认 40°。切换“全身使用 05 头像”比较远眼和下巴。点击“屈肘”，把身体朝向拖到 ±35°，再播放抬手，检查肩、肘和手腕。42.5° 的发尾和 47° 的远眼仍有瑕疵。全身继续使用正面衣装，极限角度仅供实验。
+
+## Core 04 历史交接
+
+
 
 [全身与远眼可视报告](docs/core-04.html) · [透明抬手动画](experiments/04/gesture.png) · [技术记录与复验](docs/core-04.md)
 

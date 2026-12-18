@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>prazeS2D 04 · 全身与远眼实验</title>
+<title>prazeS2D 05 · 转身与抬手</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f2ef;color:#19313c;font:15px/1.45 system-ui,sans-serif}
 main{max-width:1160px;margin:auto;padding:22px}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row{justify-content:space-between}
@@ -20,22 +20,22 @@ p{font-size:13px;color:#51646b;margin:9px 0 0}#state{font-size:13px}label{cursor
 @media(max-width:760px){main{padding:10px}article{grid-template-columns:1fr;gap:10px;margin-top:10px}aside canvas{max-height:55vh}section{padding:13px}button{padding:9px}h1{font-size:20px}header nav{gap:6px}}
 </style>
 <main>
-<header><div><small>PRAZES2D　 /　 CORE 04</small><h1>全身与远眼实验</h1></div>
+<header><div><small>PRAZES2D　 /　 CORE 05</small><h1>转身与抬手</h1></div>
 <nav><button id="play" class="primary">播放抬手</button><button id="reset">复位</button><button id="save">保存 PNG</button><button id="clip">导出动画</button></nav></header>
 <article>
 <aside><canvas id="body" width="640" height="960" aria-label="带深度遮挡的全身角色"></canvas></aside>
 <section>
 <h2>01　把手抬到脸前</h2>
 <div class="row"><label for="arm">抬手</label><output id="armVal"></output></div><input id="arm" type="range" min="0" max="100" value="0">
-<div class="row"><label for="turn">身体朝向</label><output id="turnVal"></output></div><input id="turn" type="range" min="-15" max="15" value="0">
+<div class="row"><label for="turn">身体朝向</label><output id="turnVal"></output></div><input id="turn" type="range" min="-35" max="35" value="0">
 <div class="row"><label for="leg">单腿屈膝</label><output id="legVal"></output></div><input id="leg" type="range" min="0" max="100" value="0">
-<nav><button data-arm="0">垂手</button><button data-arm="50">伸臂</button><button data-arm="100">遮脸</button><label><input id="bones" type="checkbox"> 骨架</label><label><input id="depth" type="checkbox"> 深度</label></nav>
+<nav><button data-arm="0">垂手</button><button data-arm="50">屈肘</button><button data-arm="100">遮脸</button><label><input id="bones" type="checkbox"> 骨架</label><label><input id="depth" type="checkbox"> 深度</label></nav>
 <hr>
-<div class="row"><h2>02　看远眼怎样消失</h2><label><input type="checkbox" id="use" checked> 全身使用补图</label></div>
-<div class="duo"><figure><canvas id="before" width="300" height="225"></canvas><figcaption>03　原来的裁切</figcaption></figure><figure><canvas id="after" width="300" height="225"></canvas><figcaption>04　眼角补图与遮挡</figcaption></figure></div>
+<div class="row"><h2>02　看远眼怎样消失</h2><label><input type="checkbox" id="use" checked> 全身使用 05 头像</label></div>
+<div class="duo"><figure><canvas id="before" width="360" height="297"></canvas><figcaption>04　眼角补图</figcaption></figure><figure><canvas id="after" width="360" height="297"></canvas><figcaption>05　远眼与脸颊</figcaption></figure></div>
 <div class="row"><label for="yaw">头像名义角度</label><output id="yawVal"></output></div><input id="yaw" type="range" min="0" max="60" value="40" step="0.5">
-<nav><button data-yaw="30">30°</button><button data-yaw="37">37°</button><button data-yaw="40">40°</button><button data-yaw="42">42°</button><button data-yaw="45">45°</button></nav>
+<nav><button data-yaw="30">30°</button><button data-yaw="37">37°</button><button data-yaw="40">40°</button><button data-yaw="42">42°</button><button data-yaw="47">47°</button></nav>
 <p id="state" role="status">载入三视图、补图与衣装…</p>
-<p>动画导出为 4 秒透明 APNG，固定当前头部、朝向和屈膝。深度图中越亮越靠近镜头。骨架与深度仅作检查。头部和躯干独立控制，身体仅有正面纹理，大角度和背面尚未制作。</p>
+<p>动画导出为 4 秒透明 APNG，固定当前头部、朝向和屈膝。深度图中越亮越靠近镜头。骨架与深度仅作检查。头部和躯干独立控制，身体仅有正面纹理，转到极限时请留意肩袖和领口，尚无背面。</p>
 </section></article></main>
 <script type="module" src="./src/lab.mjs"></script></html>

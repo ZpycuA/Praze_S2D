@@ -1,7 +1,7 @@
 import {exportGesture,gesture} from './animation.mjs';
 import {sheet} from './sheet.mjs';
 import {compileRig} from './core.mjs';
-import {renderParts} from './parts.mjs';
+import {renderParts,renderFace} from './parts.mjs';
 import {applyEye} from './eye.mjs';
 import {matte} from './body.mjs';
 import {stage,resolve2x} from './raster.mjs';
@@ -29,16 +29,16 @@ function updateHead(){
   const angle=val('yaw'),use=el('use').checked;
   if(angle!==prevAngle){
     renderParts(frames,before.data,rig.pose(angle),'contour');
-    after.data.set(before.data);applyEye(after.data,eye,angle);
+    applyEye(before.data,eye,angle);renderFace(frames,after.data,rig.pose(angle));
     scratch.width=724;scratch.height=724;
     for(const [id,frame] of [['before',before],['after',after]]){
       work.putImageData(frame,0,0);
-      el(id).getContext('2d').drawImage(scratch,347,271,300,225,0,0,300,225);
+      el(id).getContext('2d').drawImage(scratch,218,259,480,396,0,0,360,297);
     }
   }
   if(angle!==prevAngle||use!==prevUse)head=matte((use?after:before).data,724,724);
   prevAngle=angle;prevUse=use;
-  status.textContent=angle>31&&angle<44?'补图作用区间。留意眼角、鼻梁与刘海交界。':'这个角度沿用 03 的结果。';
+  status.textContent=angle>30&&angle<60?'观察远眼、鼻尖外侧的脸颊和下巴。46°–49° 是侧脸过渡区。':'这个角度两版共用相同画面。';
 }
 function controls(){
   return {raise:val('arm')/100,turn:val('turn'),knee:val('leg')/100};

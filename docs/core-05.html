@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>prazeS2D · 05 转身与抬手</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3ef;color:#172f35;font:15px/1.65 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:24px}h1,h2,p{margin:6px 0 12px}h1{font-size:clamp(22px,4vw,32px)}h2{font-size:18px}b,small{color:#00695c}section{display:grid;grid-template-columns:1fr 1fr;gap:14px}article{background:white;padding:15px;border-radius:14px}figure{margin:0;flex:1;min-width:0}div{display:flex;gap:6px}img{width:100%;display:block;background:#e4ebe9;border-radius:7px}img.pose{aspect-ratio:480/365;object-fit:cover;object-position:top}figcaption{font-size:13px;padding:4px 0}footer{font-size:13px;margin-top:16px}code{overflow-wrap:anywhere}@media(max-width:690px){section{grid-template-columns:1fr}main{padding:12px}}
+</style><main><small>PRAZES2D　/　CORE 05　　2026.12.18</small><h1>转到 40°，让鼻尖外面还看得见脸颊</h1>
+<p>上一版转头太早露出侧脸，抬手时手掌又跟着前臂一起摆。这次保留了原来的默认角度，改了脸颊遮挡和抬手路径。<b>仍要留意转向侧脸时的发丝重影，以及手套的僵硬感。</b></p>
+<section><article><h2>01　默认头像 · 40°</h2><div>
+<figure><img src="../experiments/04/eye40.png"><figcaption>04　鼻尖已经在轮廓上</figcaption></figure>
+<figure><img src="../experiments/05/head.png"><figcaption>05　看远眼、鼻尖外侧和下巴</figcaption></figure></div>
+主观观察　新图的远眼有了可见的眼白，下巴收窄。角度是素材标签，未做相机标定。</article>
+<article><h2>02　正面抬手 · 头像 40°</h2>
+<div><figure><img class="pose" src="../experiments/04/body0.5.png"><figcaption>04　50%</figcaption></figure><figure><img src="../experiments/05/p0_0.5.png"><figcaption>05　50%　看肘部</figcaption></figure></div>
+<div><figure><img class="pose" src="../experiments/04/body1.png"><figcaption>04　100%</figcaption></figure><figure><img src="../experiments/05/p0_1.png"><figcaption>05　100%　看腕部</figcaption></figure></div>
+手肘走得更低，手腕可以单独弯曲。手指依然共用一张手套画。</article>
+<article><h2>03　右转 35° · 抬手 50% · 头像 40°</h2><div>
+<figure><img src="../experiments/05/short.png"><figcaption>05 初版　手套缩短</figcaption></figure><figure><img src="../experiments/05/p35_0.5.png"><figcaption>05 修正　前臂向画面左侧展开</figcaption></figure></div>
+实测　界面从 ±15° 扩到 ±35°。在 −35°、0°、35° 分别测试抬手 35% 至 55%，每隔 1% 取样。前臂和手掌沿画面的投影长度都超过各自骨长的 35%。这个阈值只检查过度缩短。</article>
+<article><h2>04　失败和保留检查角度</h2><div>
+<figure><img src="../experiments/05/failed.png"><figcaption>初版 46°　双眼影</figcaption></figure>
+<figure><img src="../experiments/05/42.5.png"><figcaption>05　42.5°</figcaption></figure>
+<figure><img src="../experiments/05/47.png"><figcaption>05　47°</figcaption></figure></div>
+42.5° 未参与调参，右侧发尾半透明。47° 远眼只剩细线，鼻梁仍有杂边。下一步在相同角度单独控制头发遮挡，补画弯肘视图验证接缝。</article></section>
+<footer>仅测试一个角色。图像均为实际渲染或其裁切，04 身体来自高分辨率静帧，05 来自 480 × 720 预览，适合比较姿势。离线打开 prazeS2D-05.html，或从源码运行 <code>node tools/capture05.mjs</code>（Node 22 和 pngjs）。</footer></main></html>
