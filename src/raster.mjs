@@ -1,7 +1,7 @@
 import {bodyRig} from './body.mjs';
 // Reserve a fixed margin for the entire clip, including fingertips.
 export function framing(style){
-  return style==='dance'?.72:style==='wave'?.79:1;
+  return style==='wave'?.94:1;
 }
 // CPU reference rasterizer. Texture UVs are in pixels, depth grows toward camera.
 export function stage(width=640,height=960){
@@ -26,15 +26,29 @@ export function stage(width=640,height=960){
       if(!tex.data[q+3])continue;
       depth[p]=z;ids[p]=id;
       const dst=p*4;
-      data[dst]=tex.data[q];data[dst+1]=tex.data[q+1];data[dst+2]=tex.data[q+2];data[dst+3]=255;
+      const light=i*a[5]+j*b[5]+k*c[5];
+      for(let n=0;n<3;n++)data[dst+n]=tex.data[q+n]*light;
+      data[dst+3]=255;
     }
   }
-  function mesh(tex,id,point,u0,v0,u1,v1,du,dv){
+  function mesh(tex,id,point,u0,v0,u1,v1,du,dv,legs){
     let prev=null;
     for(let y=v0;y<v1+dv;y+=dv){
       const row=[],v=Math.min(y,v1);
       for(let x=u0;x<u1+du;x+=du){
-        const u=Math.min(x,u1),p=[...project(point(u,v)),u,v];
+        const u=Math.min(x,u1);
+        let light=1;
+        if(id===1 && v>=610 && v<1100){
+          // Boost knee folds only in flexion. The sheet already contains
+          // painted lighting, so do not relight the entire costume.
+          const [h,k,a]=legs[u0<512?0:1];
+          const bend=Math.min(1,Math.abs(k[2]-(h[2]+a[2])/2)/230);
+          const dx=(u-(u0<512?407:617))/65;
+          const bell=(y,w)=>Math.exp(-((v-y)**2)/(w*w));
+          light+=bend*(.14*bell(900,45)-.21*bell(980,38)-.14*bell(694,58)
+            -.12*Math.min(1,dx*dx)*bell(860,154));
+        }
+        const p=[...project(point(u,v)),u,v,light];
         const j=row.length;
         if(prev&&j){
           triangle(prev[j-1],prev[j],p,tex,id);
@@ -66,8 +80,8 @@ export function stage(width=640,height=960){
     scale=height/1900*framing(state?.style);
     const parts=[
       ()=>socket(rig,-1),()=>socket(rig,1),
-      ()=>mesh(suit,1,rig.torso,300,0,512,1535,16,22),
-      ()=>mesh(suit,1,rig.torso,512,0,720,1535,16,22),
+      ()=>mesh(suit,1,(u,v)=>rig.torso(u,v,-1),300,0,512,1535,12,12,rig.legs),
+      ()=>mesh(suit,1,(u,v)=>rig.torso(u,v,1),512,0,720,1535,12,12,rig.legs),
       ()=>mesh(head,2,rig.head,0,0,723,639,24,32),
       ()=>mesh(suit,3,(u,v)=>rig.sleeve(-1,u,v),66,90,230,870,10,13),
       ()=>mesh(suit,4,(u,v)=>rig.sleeve(1,u,v),794,90,958,870,10,13)

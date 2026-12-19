@@ -1,8 +1,9 @@
+import {sideView} from './profile.mjs';
 import {exportGesture} from './animation.mjs';
 import {sheet} from './sheet.mjs';
 import {compileRig} from './core.mjs';
-import {renderFace06,renderFace} from './parts.mjs';
-import {choreography} from './motion.mjs';
+import {renderFace06,renderFace07} from './parts.mjs';
+import {choreography,evaluateMotion,wristTrack} from './motion.mjs';
 import {matte} from './body.mjs';
 import {stage,resolve2x} from './raster.mjs';
 {
@@ -29,8 +30,8 @@ const before=new ImageData(724,724),after=new ImageData(724,724);
 function updateHead(){
   const angle=val('yaw'),use=el('use').checked;
   if(angle!==prevAngle){
-    renderFace(frames,before.data,rig.pose(angle));
-    if(angle>40&&angle<50)renderFace06(frames,after.data,rig.pose(angle));
+    renderFace06(frames,before.data,rig.pose(angle));
+    if(angle>43&&angle<50)renderFace07(frames,after.data,rig.pose(angle),before.data);
     else after.data.set(before.data);
     scratch.width=724;scratch.height=724;
     for(const [id,frame] of [['before',before],['after',after]]){
@@ -40,17 +41,76 @@ function updateHead(){
   }
   if(angle!==prevAngle||use!==prevUse)head=matte((use?after:before).data,724,724);
   prevAngle=angle;prevUse=use;
-  status.textContent=angle>40&&angle<50?'留意发尾、脸颊边缘和鼻梁，尤其是 42.5° 和 47°。':'这个角度两版共用相同画面。';
+  status.textContent=angle>43&&angle<50?'对照嘴角、鼻尖与下巴。45.5° 使用侧面原画校正鼻唇。':'这个角度两版共用相同画面。';
+}
+const canvas=el('body');
+const edits=new Map();
+let activeRig,drag=null;
+function tracks(){
+  if(!edits.has(action))edits.set(action,[[],[]]);
+  return edits.get(action);
+}
+function editorOverlay(){
+  const enabled=el('edit').checked;
+  canvas.style.touchAction=enabled?'none':'auto';
+  canvas.style.cursor=enabled?'crosshair':'';
+  const frames=[...new Set(tracks().flat().map(k=>k.frame))].sort((a,b)=>a-b);
+  el('keyCount').textContent=frames.length?'已修改帧 '+frames.join('、'):'尚无修改';
+  if(!enabled)return;
+  for(const [i,arm] of activeRig.skeleton.arms.entries()){
+    const [x,y]=view.project(arm.wrist);
+    ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);
+    ctx.fillStyle=i?'#df7b29':'#087568';
+    ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=4;ctx.stroke();
+  }
+}
+function pointerPosition(e){
+  const box=canvas.getBoundingClientRect();
+  const ratio=Math.min(box.width/canvas.width,box.height/canvas.height);
+  return [(e.clientX-box.left-box.width/2)/ratio+canvas.width/2,
+    (e.clientY-box.top-box.height/2)/ratio+canvas.height/2];
+}
+function bindEditor(){
+  canvas.onpointerdown=e=>{
+    if(!el('edit').checked||!e.isPrimary||e.button!==0)return;
+    const [x,y]=pointerPosition(e);
+    const dist=activeRig.skeleton.arms.map(a=>{
+      const p=view.project(a.wrist);return Math.hypot(x-p[0],y-p[1]);
+    });
+    if(Math.min(...dist)>46)return;
+    stop();
+    const frame=Math.round(val('phase')*64/1000)%64;
+    const side=dist[0]<=dist[1]?0:1;
+    setPhase(frame*1000/64);
+    drag={id:e.pointerId,x,y,side,frame,base:wristTrack(tracks()[side],frame/64),
+      scale:view.project([1,0,0])[0]-view.project([0,0,0])[0]};
+    canvas.setPointerCapture(e.pointerId);
+    draw();
+  };
+  canvas.onpointermove=e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    const [x,y]=pointerPosition(e);
+    const {frame,base,scale,side}=drag;
+    const delta=[base[0]+(x-drag.x)/scale,base[1]+(y-drag.y)/scale,0];
+    tracks()[side]=[...tracks()[side].filter(k=>k.frame!==frame),{frame,delta}];
+    draw();
+  };
+  canvas.onlostpointercapture=()=>{drag=null};
+  canvas.onpointercancel=canvas.onpointerup=e=>{
+    if(drag?.id===e.pointerId)drag=null;
+  };
+  el('clearEdits').onclick=()=>{stop();edits.delete(action);draw()};
 }
 function controls(){
-  return {action,turn:val('turn'),knee:val('leg')/100};
+  return {action,keys:tracks(),turn:val('turn'),knee:val('leg')/100,squat:val('squat')/100};
 }
 function draw(){
   updateHead();
-  for(const name of ['arm','turn','leg','yaw'])el(name+'Val').textContent=val(name)+(['yaw','turn'].includes(name)?'°':'%');
+  for(const name of ['arm','turn','leg','squat','yaw'])el(name+'Val').textContent=val(name)+(['yaw','turn'].includes(name)?'°':'%');
   const phase=val('phase')/1000;
   el('phaseVal').textContent=(phase*4).toFixed(2)+' / 4.00 s';
   const pose=view.render(suit,head,currentPose());
+  activeRig=pose;
   pixels.data.set(view.data);
   if(el('depth').checked){
     for(let p=0;p<view.ids.length;p++)if(view.ids[p]){
@@ -59,7 +119,9 @@ function draw(){
     }
   }
   ctx.putImageData(pixels,0,0);
-  if(!el('bones').checked)return;
+  el('side').hidden=!el('profile').checked;
+  if(!el('side').hidden)sideView(el('side').getContext('2d'),pose);
+  if(!el('bones').checked)return editorOverlay();
   ctx.strokeStyle='#ffb047';ctx.lineWidth=3;ctx.fillStyle='white';
   function chain(list){
     const points=list.map(view.project);
@@ -71,9 +133,10 @@ function draw(){
   chain([pose.legs[0][0],pose.legs[1][0]]);
   chain([pose.left.shoulder,pose.right.shoulder].map(pose.rotate));
   chain([[0,610,0],[0,151,12],[0,0,32]].map(pose.rotate));
+  editorOverlay();
 }
 function currentPose(){
-  return {...controls(),...choreography(action,val('phase')/1000)};
+  return evaluateMotion(controls(),val('phase')/1000);
 }
 function select(name){
   action=name;
@@ -93,6 +156,7 @@ function stop(){
   cancelAnimationFrame(job);job=0;el('play').textContent='播放动作';
 }
 function bind(){
+  bindEditor();
   el('play').onclick=()=>{
     if(job)return stop();
     const base=performance.now()-val('phase')*4;
@@ -112,10 +176,14 @@ function bind(){
   for(const b of document.querySelectorAll('[data-action]')){
     b.onclick=()=>{stop();select(b.dataset.action);setPhase(['step','dance'].includes(action)?250:500);draw()};
   }
+  for(const b of document.querySelectorAll('[data-turn]')){
+    b.onclick=()=>{stop();el('turn').value=b.dataset.turn;draw()};
+  }
   for(const b of document.querySelectorAll('[data-arm],[data-yaw]')){
     b.onclick=()=>{stop();if(b.dataset.arm!==undefined)setArm(+b.dataset.arm);else el('yaw').value=b.dataset.yaw;draw()};
   }
   el('reset').onclick=()=>{
+    edits.clear();
     select("lift");
     stop();
     for(const input of document.querySelectorAll('input')){
@@ -129,7 +197,7 @@ function bind(){
     const yaw=val('yaw'),clipName=action;
     button.disabled=true;
     try{
-      const clip=await exportGesture(suit,head,controls(),async(i,n)=>{
+      const clip=await exportGesture(suit,head,structuredClone(controls()),async(i,n)=>{
         button.textContent='渲染 '+i+' / '+n;
         await new Promise(done=>setTimeout(done,0));
       });

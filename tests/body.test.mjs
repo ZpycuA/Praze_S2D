@@ -8,7 +8,7 @@ const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
 test('limb lengths remain constant throughout the gesture',()=>{
   for(let k=0;k<=100;k++){
     const {shoulder,elbow,wrist,tip}=armPose(-1,k/100);
-    for(const [a,b,len] of [[shoulder,elbow,245],[elbow,wrist,290],[wrist,tip,165]]){
+    for(const [a,b,len] of [[shoulder,elbow,236],[elbow,wrist,216],[wrist,tip,124]]){
       assert.ok(Math.abs(dist(a,b)-len)<1e-8);
     }
   }

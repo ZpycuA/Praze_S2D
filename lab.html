@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>prazeS2D 06 · 全身动作</title>
+<title>prazeS2D 07 · 重心与接触</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f2ef;color:#19313c;font:15px/1.45 system-ui,sans-serif}
 main{max-width:1160px;margin:auto;padding:22px}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row{justify-content:space-between}
@@ -8,7 +8,7 @@ h1{font-size:23px;letter-spacing:-.04em;margin:0}small{color:#436460;font-size:1
 article{display:grid;grid-template-columns:1fr 1.08fr;gap:20px;margin-top:18px}
 aside,section{border:1px solid #d8dfda;border-radius:16px;overflow:hidden;background:white}
 aside{position:relative;background:radial-gradient(ellipse at 50% 44%,#fff 25%,#dfe6e4 100%);display:grid;place-items:center}
-aside canvas{display:block;width:100%;max-height:80vh;object-fit:contain}
+aside #body{display:block;width:100%;max-height:80vh;object-fit:contain}
 section{padding:20px}h2{font-size:17px;margin:0 0 10px}button{cursor:pointer;font:inherit;background:#ecf0ed;color:#174940;border:0;border-radius:8px;padding:10px 14px}button:hover{background:#d0e4dc}
 button:focus-visible,input:focus-visible{outline:3px solid #edb359}
 nav#actions{margin-bottom:12px;gap:5px}#actions button{padding:8px 12px}button[aria-pressed=true],button.primary{background:#0c6159;color:white}
@@ -17,28 +17,33 @@ input{accent-color:#10665b}input[type=range]{width:100%;height:24px;margin:4px 0
 output{font-variant-numeric:tabular-nums;font-weight:600;color:#076655}
 hr{border:0;border-top:1px solid #e5eae6;margin:14px 0}
 p{font-size:13px;color:#51646b;margin:9px 0 0}#state{font-size:13px}label{cursor:pointer}
-@media(max-width:760px){main{padding:10px}article{grid-template-columns:1fr;gap:10px;margin-top:10px}aside canvas{max-height:55vh}section{padding:13px}button{padding:9px}h1{font-size:20px}header nav{gap:6px}}
+@media(max-width:760px){main{padding:10px}article{grid-template-columns:1fr;gap:10px;margin-top:10px}aside #body{max-height:55vh}section{padding:13px}button{padding:9px}h1{font-size:20px}header nav{gap:6px}}
+#side{position:absolute;right:6px;bottom:8px;width:31%;max-height:54%;object-fit:contain;background:#f6faf9ed;border:1px solid #cededb;border-radius:10px;pointer-events:none}
 </style>
 <main>
-<header><div><small>PRAZES2D　 /　 CORE 06</small><h1>全身动作实验</h1></div>
+<header><div><small>PRAZES2D　 /　 CORE 07</small><h1>重心与接触实验</h1></div>
 <nav><button id="play" class="primary">播放动作</button><button id="reset">复位</button><button id="save">保存 PNG</button><button id="clip">导出动画</button></nav></header>
 <article>
-<aside><canvas id="body" width="640" height="960" aria-label="带深度遮挡的全身角色"></canvas></aside>
+<aside><canvas id="body" width="640" height="960" aria-label="带深度遮挡的全身角色"></canvas><canvas id="side" width="200" height="368" hidden aria-label="侧面骨架，右侧朝向镜头"></canvas></aside>
 <section>
 <h2>01　全身动作</h2>
-<nav id="actions"><button data-action="lift" aria-pressed="true">抬手</button><button data-action="wave">招手</button><button data-action="step">踏步</button><button data-action="guard">下蹲防守</button><button data-action="dance">侧摆</button></nav>
-<div class="row"><label for="phase">循环进度</label><output id="phaseVal"></output></div><input id="phase" type="range" min="0" max="1000" value="0">
+<nav id="actions"><button data-action="lift" aria-pressed="true">抬手</button><button data-action="wave">招手</button><button data-action="squat">深蹲</button><button data-action="step">踏步</button><button data-action="guard">下蹲防守</button><button data-action="dance">侧摆</button></nav>
+<div class="row"><label for="phase">循环进度</label><output id="phaseVal"></output></div><input id="phase" type="range" step="any" min="0" max="1000" value="0">
 <div id="manual">
 <div class="row"><label for="arm">抬手</label><output id="armVal"></output></div><input id="arm" type="range" min="0" max="100" value="0">
 </div><div class="row"><label for="turn">身体基础朝向</label><output id="turnVal"></output></div><input id="turn" type="range" min="-35" max="35" value="0">
-<div class="row"><label for="leg">左侧额外屈膝</label><output id="legVal"></output></div><input id="leg" type="range" min="0" max="100" value="0">
-<nav><button data-arm="0">垂手</button><button data-arm="50">屈肘</button><button data-arm="100">遮脸</button><label><input id="bones" type="checkbox"> 骨架</label><label><input id="depth" type="checkbox"> 深度</label></nav>
+<nav><button data-turn="-35">左转 35°</button><button data-turn="0">正面</button><button data-turn="35">右转 35°</button></nav>
+<div class="row"><label for="leg">画面左腿抬膝</label><output id="legVal"></output></div><input id="leg" type="range" min="0" max="100" value="0">
+<div class="row"><label for="squat">额外下蹲</label><output id="squatVal"></output></div><input id="squat" type="range" min="0" max="100" value="0">
+<nav><button data-arm="0">垂手</button><button data-arm="50">屈肘</button><button data-arm="100">遮脸</button><label><input id="bones" type="checkbox"> 骨架</label><label><input id="profile" type="checkbox"> 侧视</label><label><input id="depth" type="checkbox"> 深度</label></nav>
+<div class="row" style="margin-top:12px"><label><input id="edit" type="checkbox"> 拖动手腕</label><small id="keyCount"></small><button id="clearEdits">清除本动作修改</button></div>
+<p>勾选后拖动人物身上的圆点，自动吸附到最近一帧。动作按 0–63 帧循环，手臂会受长度和避让限制。修改会进入导出，刷新或复位后清空。</p>
 <hr>
-<div class="row"><h2>02　转头对照</h2><label><input type="checkbox" id="use" checked> 使用 06 头像</label></div>
-<div class="duo"><figure><canvas id="before" width="360" height="297"></canvas><figcaption>05　原遮挡</figcaption></figure><figure><canvas id="after" width="360" height="297"></canvas><figcaption>06　发尾与远眼</figcaption></figure></div>
-<div class="row"><label for="yaw">头像名义角度</label><output id="yawVal"></output></div><input id="yaw" type="range" min="0" max="60" value="40" step="0.5">
-<nav><button data-yaw="30">30°</button><button data-yaw="37">37°</button><button data-yaw="40">40°</button><button data-yaw="42.5">42.5°</button><button data-yaw="47">47°</button></nav>
+<div class="row"><h2>02　转头对照</h2><label><input type="checkbox" id="use" checked> 使用 07 头像</label></div>
+<div class="duo"><figure><canvas id="before" width="360" height="297"></canvas><figcaption>06　原轮廓</figcaption></figure><figure><canvas id="after" width="360" height="297"></canvas><figcaption>07　鼻唇与下巴</figcaption></figure></div>
+<div class="row"><label for="yaw">头像名义角度</label><output id="yawVal"></output></div><input id="yaw" type="range" min="0" max="60" value="45.5" step="0.5">
+<nav><button data-yaw="30">30°</button><button data-yaw="40">40°</button><button data-yaw="44.5">44.5°</button><button data-yaw="45.5">45.5°</button><button data-yaw="46.5">46.5°</button><button data-yaw="47">47°</button></nav>
 <p id="state" role="status">载入三视图与衣装…</p>
-<p>点击动作查看代表姿势，拖动循环进度逐帧检查。底下三个手势按钮会切回抬手。动画从头导出一轮 4 秒透明 APNG，保留头像、基础朝向和额外屈膝。骨架和深度仅用于预览。</p>
+<p>侧视图向右代表靠近镜头，橙色是手臂，绿色是画面左腿。点击动作查看代表姿势，拖动循环进度逐帧检查。下蹲滑杆降低全身，抬膝滑杆另行抬起左脚。手势按钮会切回抬手。动画从头导出一轮 4 秒透明 APNG，保留头像、基础朝向、抬膝与下蹲。骨架和深度仅用于预览。</p>
 </section></article></main>
 <script type="module" src="./src/lab.mjs"></script></html>

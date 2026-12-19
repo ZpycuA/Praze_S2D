@@ -183,3 +183,32 @@ export function renderFace(frames,out,pose,separateHair=false){
   }
 }
 function blendRow(a,b,t){return a+(b-a)*t}
+
+// Move the profile lip and nose together. Keep the near eye, hairline
+// and ear in the dense pass. A full-frame dissolve doubles those features.
+export function renderFace07(frames,out,pose,base){
+  if(frames.includes(out)||out.length!==size*size*4)throw RangeError('Expected independent face buffer');
+  if(base)out.set(base);else renderFace06(frames,out,pose);
+  const {yaw,t}=pose;
+  if(yaw<=43||yaw>=50)return;
+  const rgb=[0,0,0];
+  const enter=ramp((yaw-43)/1.65);
+  const exit=ramp((yaw-47)/3);
+  for(let y=398;y<645;y++){
+    const jaw=ramp((y-520)/100);
+    // Register the tip and chin separately. Preserve the profile's
+    // small lip and philtrum curves by keeping the mouth offset smooth.
+    const nose=ramp((y-416)/40)*(1-ramp((y-456)/44));
+    const cheek=36+12*ramp((y-404)/42)+8*ramp((y-465)/60)+12*jaw+4*nose;
+    const shift=blendRow(cheek*(60-yaw)/14.5,(1-t)*(64+28*ramp((500-y)/110)),exit);
+    const rowWeight=enter*(1-exit)*ramp((y-398)/34)*ramp((645-y)/29);
+    // Start in clear cheek skin, far enough in to replace both lip lines.
+    const begin=429+2*(yaw-43)+62*(1-ramp((y-417)/36))+7*jaw;
+    for(let x=begin|0;x<size;x++){
+      const w=rowWeight*ramp((x-begin)/48);
+      samplePixel(frames[2],x+shift,y,rgb);
+      const p=4*(y*size+x);
+      for(let c=0;c<3;c++)out[p+c]=blendRow(out[p+c],rgb[c],w);
+    }
+  }
+}

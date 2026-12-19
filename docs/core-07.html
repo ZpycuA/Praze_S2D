@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>prazeS2D 07 · 转头和下蹲</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:22px;background:#eff2ef;color:#142f36;font:15px/1.55 system-ui,sans-serif}
+h1,h2,p{margin:5px 0 10px}h1{font-size:clamp(23px,4vw,34px)}h2{font-size:18px}small,b{color:#00685e}
+main{display:grid;grid-template-columns:1fr 1fr;gap:14px}section{padding:16px;border-radius:14px;background:white}
+div{display:flex;gap:7px}figure{margin:0;flex:1;min-width:0}img{display:block;width:100%;background:#e4ebe9;border-radius:6px}figcaption,footer{font-size:13px;margin:6px 0}footer{margin-top:14px}code{overflow-wrap:anywhere}
+@media(max-width:720px){main{display:block}section{margin:12px 0}body{padding:12px}}@media print{body{padding:0;font-size:12px}section{break-inside:avoid}main{gap:8px}}
+</style><small>PRAZES2D　/　CORE 07　　　 2026.12.20</small>
+<h1>45.5° 的嘴角接上了。下蹲时，身体也要下降</h1>
+<p>上一版转头时嘴唇离开了轮廓，屈膝控制只会抬一只脚。这轮把鼻唇和下巴一起取样，分开控制抬膝与下蹲，并缩短双臂。<b>侧面衣装还得靠正面图变形，手指也不能单独动。</b></p>
+<main>
+<section><h2>01　嘴唇与脸颊 · 45.5°</h2>
+<div><figure><img src="../experiments/07/06-45.5.png"><figcaption>06　嘴角停在脸内</figcaption></figure>
+<figure><img src="../experiments/07/07-45.5.png"><figcaption>07　嘴唇回到侧面轮廓</figcaption></figure></div>
+<div><figure><img src="../experiments/07/07-44.5.png"><figcaption>07　44.5°</figcaption></figure>
+<figure><img src="../experiments/07/07-46.5.png"><figcaption>07　46.5°</figcaption></figure>
+<figure><img src="../experiments/07/double-43.png"><figcaption>失败试验　43°</figcaption></figure></div>
+主观观察　整脸混合产生了双眼影，最终只替换局部。44.5° 仍可看到远眼残线和下巴接缝。</section>
+<section><h2>02　看髋部和鞋底 · 身体右转 35°</h2>
+<div><figure><img src="../experiments/07/squat0_turn35.png"><figcaption>07　起始 0 秒</figcaption></figure><figure><img src="../experiments/07/squat0.5_turn35.png"><figcaption>07　最低点 2 秒</figcaption></figure></div>
+<p>实测　这个预设让髋部下降 183 个素材像素并后移，膝盖向前，脚踝固定。开启“侧视”可同步看深度。这里用同一动作的两个时刻，06 没有独立深蹲预设。</p>
+<p>失败记录　初次重设腿长时，膝盖高度公式还用了旧骨长，定长回归抓到了这个错误。下方保留失败帧。</p></section>
+<section><h2>03　抬手和踏步 · 身体正面</h2>
+<div><figure><img src="../experiments/06/lift-0.25.png"><figcaption>06 抬手 1 秒</figcaption></figure><figure><img src="../experiments/07/lift0.25.png"><figcaption>07 抬手 1 秒</figcaption></figure>
+<figure><img src="../experiments/06/step-0.25.png"><figcaption>06 踏步 1 秒</figcaption></figure><figure><img src="../experiments/07/step0.25.png"><figcaption>07 踏步 1 秒</figcaption></figure></div>
+肩到指尖的三段总长由 700 改到 576。观察手套与腿的前后关系。双臂的弯曲与手腕仍由预设控制，现在也能在任意帧拖动手腕修改。</section>
+<section><h2>04　保留失败，检查接触</h2>
+<div><figure><img src="../experiments/07/short-leg.png"><figcaption>初版　35° 骨长错误</figcaption></figure><figure><img src="../experiments/07/first-squat.png"><figcaption>初版　0° 手套叠合</figcaption></figure><figure><img src="../experiments/07/squat0.5.png"><figcaption>07　0° 修正后</figcaption></figure></div>
+实测　6 组动作 × 3 个朝向 × 64 帧 × 2 只手，2,304 次手腿简化碰撞体检查未检测到相交。手指、衣摆和用户自定义姿势不在这项结论内。下一步用弯膝和手势补图验证侧面观感。</section>
+</main><footer>同一角色的实际渲染。全身图固定头像 40°，两代预览分辨率不同。头像角度为素材标签。离线打开 prazeS2D-07.html，选深蹲 → 右转 35° → 侧视。复现用 Node 22 与 pngjs，运行 <code>node tools/faces07.mjs</code> 和 <code>node tools/body07.mjs --clip</code>。</footer></html>
