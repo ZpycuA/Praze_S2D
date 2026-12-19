@@ -1,3 +1,4 @@
+import {choreography} from './motion.mjs';
 import {stage,resolve2x} from './raster.mjs';
 
 // APNG, 8-bit straight RGBA. Every patch replaces all pixels in its
@@ -78,7 +79,7 @@ export async function exportGesture(suit,head,state,progress=()=>{},frames=64,fp
   const pixels=new Uint8ClampedArray(width*height*4);
   const writer=animationWriter(width,height,frames,fps);
   for(let i=0;i<frames;i++){
-    const pose={...state,raise:gesture(i/frames)};
+    const pose=state.action?{...state,...choreography(state.action,i/frames)}:{...state,raise:gesture(i/frames)};
     scene.render(suit,head,pose);
     resolve2x(scene,pixels);
     await writer.append(pixels);

@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>prazeS2D 06 · 从抬手到全身动作</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1100px;padding:22px;background:#f2f4ef;color:#163438;font:15px/1.55 system-ui,sans-serif}h1,h2,p{margin:5px 0 10px}h1{font-size:clamp(22px,4vw,31px)}h2{font-size:17px}small,b{color:#116857}main{display:grid;grid-template-columns:1.08fr 1fr;gap:13px}section{padding:16px;border-radius:15px;background:white}div{display:flex;gap:6px}figure{margin:0;min-width:0;flex:1}img{display:block;width:100%;background:#e2ebe8;border-radius:6px}figcaption,footer{font-size:13px;margin:5px 0}img.arm{aspect-ratio:480/365;object-fit:cover;object-position:top}footer{margin-top:15px}code{overflow-wrap:anywhere}@media(max-width:730px){main{display:block}section{margin:10px 0}body{padding:10px}}
+</style>
+<small>PRAZES2D　/　CORE 06　　 2026.12.19</small>
+<h1>手从胸前抬起，迈步时另一只脚站稳</h1>
+<p>此前手臂先向外甩，转头时还能看到两道鼻梁。这轮换了抬手路线，单独处理脸颊后的头发，并加入五组循环动作。<b>手指仍然一起动，头发和眼角的过渡也还需要修。</b></p>
+<main>
+<section><h2>01　抬手路线 · 头像 40°，身体 0°</h2>
+<div><figure><img class="arm" src="../experiments/05/p0_0.5.png"><figcaption>05　抬手 50%</figcaption></figure><figure><img class="arm" src="../experiments/06/lift-0.25.png"><figcaption>06　抬手 50%</figcaption></figure></div>
+<div><figure><img class="arm" src="../experiments/05/p0_1.png"><figcaption>05　抬手 100%</figcaption></figure><figure><img class="arm" src="../experiments/06/lift-0.5.png"><figcaption>06　抬手 100%</figcaption></figure></div>
+主观观察　看肘部离腰的距离和手腕朝向。新路线更贴近身体，手掌仍像一块硬片。两版的预览分辨率不同。</section>
+<section><h2>02　同角度对照 · 鼻梁、远眼、发尾</h2>
+<div><figure><img src="../experiments/05/42.5.png"><figcaption>05　42.5°</figcaption></figure><figure><img src="../experiments/06/42.5.png"><figcaption>06　42.5°</figcaption></figure><figure><img src="../experiments/06/45.png"><figcaption>06　45° 过渡</figcaption></figure></div>
+<div><figure><img src="../experiments/05/49.png"><figcaption>05　49°</figcaption></figure><figure><img src="../experiments/06/49.png"><figcaption>06　49°</figcaption></figure><figure><img src="../experiments/06/47.png"><figcaption>06　47° 眼角</figcaption></figure></div>
+主观观察　发尾逐渐藏进脸颊后面，减少了灰色重影。留意 45° 附近的远眼消失速度和下巴边缘。角度是原画标签。</section>
+<section><h2>03　双臂和双腿一起动 · 头像 40°</h2>
+<div><figure><img src="../experiments/06/wave-0.5.png"><figcaption>招手 2 秒</figcaption></figure><figure><img src="../experiments/06/step-0.25.png"><figcaption>踏步 1 秒</figcaption></figure><figure><img src="../experiments/06/guard-0.5.png"><figcaption>防守 2 秒</figcaption></figure><figure><img src="../experiments/06/dance-0.75.png"><figcaption>侧摆 3 秒</figcaption></figure></div>
+实测　五组动作各采 64 帧，基础朝向 0°，无额外屈膝。脚踝离目标的最大距离小于 0.001 个素材像素。鞋底是否滑动、动作是否自然还需单独评估。</section>
+<section><h2>04　失败帧 · 侧摆到第 1 秒</h2>
+<div><figure><img src="../experiments/06/clipped.png"><figcaption>06 初版　左手出画</figcaption></figure><figure><img src="../experiments/06/dance-0.25.png"><figcaption>06 修正　整段固定取景</figcaption></figure></div>
+侧摆和招手分别保留原缩放的 72% 和 79%。接下来要测手掌接触、鞋底滑移和肘部补画效果。</section>
+</main><footer>所有画面均为同一角色的渲染或裁切。打开 prazeS2D-06.html 点击动作，拖动进度查看。复现用 Node 22 和 pngjs，依次运行 <code>node tools/faces06.mjs</code> 与 <code>node tools/actions06.mjs --clip</code>。</footer></html>

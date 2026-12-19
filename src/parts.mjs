@@ -117,7 +117,10 @@ function eyeLayers(frame,u,y,offset,rgb){
     rgb[c]+=window*(base+ink*(pupil[c]-base)-rgb[c]);
   }
 }
-export function renderFace(frames,out,pose){
+export function renderFace06(frames,out,pose){
+  return renderFace(frames,out,pose,true);
+}
+export function renderFace(frames,out,pose,separateHair=false){
   if(pose.left!==1 || pose.right!==2)return renderParts(frames,out,pose,'contour');
   const {yaw,t}=pose;
   renderParts(frames,out,pose,'layered');
@@ -137,30 +140,42 @@ export function renderFace(frames,out,pose){
     const mask=ramp((y-225)/99)*ramp((670-y)/48);
     const ridge=blendRow(root,row.a,closing);
     const noseX=blendRow(bridge,row.x,closing);
-    const span=blendRow(width,0,closing);
+    const eyeBand=ramp((y-303)/45)*ramp((438-y)/26);
+    const eyeClose=separateHair?Math.max(closing,ramp((yaw-40)/7.5)):closing;
+    const span=width*(1-blendRow(closing,eyeClose,eyeBand));
     const outer=noseX+span;
     const farEdge=blendRow(edge,row.edge,closing);
-    const exterior=ramp((yaw-41)/3.5);
+    // Move the back lock under the cheek instead of fading its dark
+    // pigment over white. Bangs above the eye have their own handoff.
+    const behind=separateHair?ramp((y-335)/78):0;
+    const tuck=ramp((yaw-40)/5.5)*behind;
+    const hairWidth=Math.max(.025,1-tuck);
+    const exterior=blendRow(ramp((yaw-41)/3.5),ramp((yaw-43.5)/1.4),behind);
+    // Register the two profile samplers before handing off the outline.
+    // At the far end of the interval the dense pass uses this same shift.
+    const sideShift=(1-t)*(64+28*ramp((500-y)/110));
+    const align=separateHair?ramp((yaw-46)/3):0;
     const side=[0,0,0];
     for(let x=400;x<724;x++){
       const w=mask*ramp((x-410-120*t)/75);
       if(!w)continue;
       const dx=x-noseX, gap=x-outer;
-      const u=farEdge+gap/(gap<0?squeeze:1+.3*t);
+      const u=farEdge+gap/(gap<0?squeeze:(1+.3*t)*hairWidth);
       samplePixel(frames[1],u,y,a);
       eyeLayers(frames[1],u,y,2*(1-squeeze),a);
       samplePixel(frames[1],ridge+dx,y,b);
       const clip=ramp((dx+1)/2);
       const outside=exterior*ramp((gap+2)/3);
+      const fringe=separateHair?eyeBand*ramp((yaw-43.5)/2.2)*ramp((dx+8)/8):0;
       const p=4*(y*size+x);
 
-      samplePixel(frames[2],row.b+gap,y,side);
+      samplePixel(frames[2],blendRow(row.b+gap,x+sideShift,align),y,side);
       for(let c=0;c<3;c++){
         const skin=blendRow(b[c],a[c],clip);
-        const value=blendRow(skin,side[c],outside);
+        const value=blendRow(skin,side[c],Math.max(outside,fringe));
         // Keep the profile edge registered throughout the texture swap.
         const target=blendRow(value,side[c],profile);
-        const keep=ramp((x-bridge+28)/30)*(1-ramp((yaw-48)/2));
+        const keep=ramp((x-bridge+28)/30)*(1-ramp((yaw-(separateHair?49:48))/(separateHair?1:2)));
         const amount=keep+(1-keep)*(1-profile);
         out[p+c]+=w*(blendRow(value,target,keep)-out[p+c])*amount;
       }

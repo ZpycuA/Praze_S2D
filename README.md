@@ -1,4 +1,12 @@
-# prazeS2D · Core 05
+# prazeS2D · Core 06
+
+[一页可视报告](docs/core-06.html) · [侧摆动画](experiments/06/dance.png) · [技术记录与复验](docs/core-06.md)
+
+执行 `python3 tools/pack06.py` 后双击 **prazeS2D-06.html**。也可执行 `python3 -m http.server 8765 --bind 127.0.0.1` 后打开 [全身动作实验](http://127.0.0.1:8765/lab.html)。
+
+选抬手、招手、踏步、下蹲防守或侧摆，拖动循环进度，打开骨架查看肩、肘、腕和脚踝。比较 42.5°、45°、47°、49° 的发尾、远眼与鼻梁。导出动画会从头渲染当前动作。旧版交接保留历史记录，复现历史程序需要对应版本源码。
+
+## Core 05 历史交接
 
 [一页可视报告](docs/core-05.html) · [技术记录与复验](docs/core-05.md)
 

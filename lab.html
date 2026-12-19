@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>prazeS2D 05 · 转身与抬手</title>
+<title>prazeS2D 06 · 全身动作</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f2ef;color:#19313c;font:15px/1.45 system-ui,sans-serif}
 main{max-width:1160px;margin:auto;padding:22px}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row{justify-content:space-between}
@@ -11,7 +11,7 @@ aside{position:relative;background:radial-gradient(ellipse at 50% 44%,#fff 25%,#
 aside canvas{display:block;width:100%;max-height:80vh;object-fit:contain}
 section{padding:20px}h2{font-size:17px;margin:0 0 10px}button{cursor:pointer;font:inherit;background:#ecf0ed;color:#174940;border:0;border-radius:8px;padding:10px 14px}button:hover{background:#d0e4dc}
 button:focus-visible,input:focus-visible{outline:3px solid #edb359}
-button.primary{background:#0c6159;color:white}
+nav#actions{margin-bottom:12px;gap:5px}#actions button{padding:8px 12px}button[aria-pressed=true],button.primary{background:#0c6159;color:white}
 input{accent-color:#10665b}input[type=range]{width:100%;height:24px;margin:4px 0 12px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}figure{margin:0}figure canvas{width:100%;border-radius:10px;background:#eee;display:block}figcaption{padding:5px 0;font-size:13px}
 output{font-variant-numeric:tabular-nums;font-weight:600;color:#076655}
@@ -20,22 +20,25 @@ p{font-size:13px;color:#51646b;margin:9px 0 0}#state{font-size:13px}label{cursor
 @media(max-width:760px){main{padding:10px}article{grid-template-columns:1fr;gap:10px;margin-top:10px}aside canvas{max-height:55vh}section{padding:13px}button{padding:9px}h1{font-size:20px}header nav{gap:6px}}
 </style>
 <main>
-<header><div><small>PRAZES2D　 /　 CORE 05</small><h1>转身与抬手</h1></div>
-<nav><button id="play" class="primary">播放抬手</button><button id="reset">复位</button><button id="save">保存 PNG</button><button id="clip">导出动画</button></nav></header>
+<header><div><small>PRAZES2D　 /　 CORE 06</small><h1>全身动作实验</h1></div>
+<nav><button id="play" class="primary">播放动作</button><button id="reset">复位</button><button id="save">保存 PNG</button><button id="clip">导出动画</button></nav></header>
 <article>
 <aside><canvas id="body" width="640" height="960" aria-label="带深度遮挡的全身角色"></canvas></aside>
 <section>
-<h2>01　把手抬到脸前</h2>
+<h2>01　全身动作</h2>
+<nav id="actions"><button data-action="lift" aria-pressed="true">抬手</button><button data-action="wave">招手</button><button data-action="step">踏步</button><button data-action="guard">下蹲防守</button><button data-action="dance">侧摆</button></nav>
+<div class="row"><label for="phase">循环进度</label><output id="phaseVal"></output></div><input id="phase" type="range" min="0" max="1000" value="0">
+<div id="manual">
 <div class="row"><label for="arm">抬手</label><output id="armVal"></output></div><input id="arm" type="range" min="0" max="100" value="0">
-<div class="row"><label for="turn">身体朝向</label><output id="turnVal"></output></div><input id="turn" type="range" min="-35" max="35" value="0">
-<div class="row"><label for="leg">单腿屈膝</label><output id="legVal"></output></div><input id="leg" type="range" min="0" max="100" value="0">
+</div><div class="row"><label for="turn">身体基础朝向</label><output id="turnVal"></output></div><input id="turn" type="range" min="-35" max="35" value="0">
+<div class="row"><label for="leg">左侧额外屈膝</label><output id="legVal"></output></div><input id="leg" type="range" min="0" max="100" value="0">
 <nav><button data-arm="0">垂手</button><button data-arm="50">屈肘</button><button data-arm="100">遮脸</button><label><input id="bones" type="checkbox"> 骨架</label><label><input id="depth" type="checkbox"> 深度</label></nav>
 <hr>
-<div class="row"><h2>02　看远眼怎样消失</h2><label><input type="checkbox" id="use" checked> 全身使用 05 头像</label></div>
-<div class="duo"><figure><canvas id="before" width="360" height="297"></canvas><figcaption>04　眼角补图</figcaption></figure><figure><canvas id="after" width="360" height="297"></canvas><figcaption>05　远眼与脸颊</figcaption></figure></div>
+<div class="row"><h2>02　转头对照</h2><label><input type="checkbox" id="use" checked> 使用 06 头像</label></div>
+<div class="duo"><figure><canvas id="before" width="360" height="297"></canvas><figcaption>05　原遮挡</figcaption></figure><figure><canvas id="after" width="360" height="297"></canvas><figcaption>06　发尾与远眼</figcaption></figure></div>
 <div class="row"><label for="yaw">头像名义角度</label><output id="yawVal"></output></div><input id="yaw" type="range" min="0" max="60" value="40" step="0.5">
-<nav><button data-yaw="30">30°</button><button data-yaw="37">37°</button><button data-yaw="40">40°</button><button data-yaw="42">42°</button><button data-yaw="47">47°</button></nav>
-<p id="state" role="status">载入三视图、补图与衣装…</p>
-<p>动画导出为 4 秒透明 APNG，固定当前头部、朝向和屈膝。深度图中越亮越靠近镜头。骨架与深度仅作检查。头部和躯干独立控制，身体仅有正面纹理，转到极限时请留意肩袖和领口，尚无背面。</p>
+<nav><button data-yaw="30">30°</button><button data-yaw="37">37°</button><button data-yaw="40">40°</button><button data-yaw="42.5">42.5°</button><button data-yaw="47">47°</button></nav>
+<p id="state" role="status">载入三视图与衣装…</p>
+<p>点击动作查看代表姿势，拖动循环进度逐帧检查。底下三个手势按钮会切回抬手。动画从头导出一轮 4 秒透明 APNG，保留头像、基础朝向和额外屈膝。骨架和深度仅用于预览。</p>
 </section></article></main>
 <script type="module" src="./src/lab.mjs"></script></html>

@@ -1,11 +1,15 @@
 import {bodyRig} from './body.mjs';
+// Reserve a fixed margin for the entire clip, including fingertips.
+export function framing(style){
+  return style==='dance'?.72:style==='wave'?.79:1;
+}
 // CPU reference rasterizer. Texture UVs are in pixels, depth grows toward camera.
 export function stage(width=640,height=960){
   const data=new Uint8ClampedArray(width*height*4);
   const depth=new Float32Array(width*height);
   const ids=new Uint8Array(width*height);
-  const scale=height/1900;
-  function project(p){return [width*.5+scale*p[0],scale*(p[1]+320),p[2]]}
+  let scale=height/1900;
+  function project(p){return [width*.5+scale*p[0],height*.5+scale*(p[1]-630),p[2]]}
   function triangle(a,b,c,tex,id){
     const bx=b[0]-a[0],by=b[1]-a[1],cx=c[0]-a[0],cy=c[1]-a[1];
     const det=bx*cy-by*cx;
@@ -59,6 +63,7 @@ export function stage(width=640,height=960){
   function render(suit,head,state,reverse=false){
     data.fill(0);depth.fill(-Infinity);ids.fill(0);
     const rig=bodyRig(state);
+    scale=height/1900*framing(state?.style);
     const parts=[
       ()=>socket(rig,-1),()=>socket(rig,1),
       ()=>mesh(suit,1,rig.torso,300,0,512,1535,16,22),
